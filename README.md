@@ -321,7 +321,7 @@ Start with the change you want to make. Each filename below opens the correspond
 | Folder and file | What happens there |
 |---|---|
 | [grafana/provisioning/datasources/datasource.yml](grafana/provisioning/datasources/datasource.yml) | Connects Grafana to Prometheus at `http://prometheus:9090`. The panels use the connection ID `lab-prom`. |
-| [grafana/provisioning/dashboards/dashboard.yml](grafana/provisioning/dashboards/dashboard.yml) | Tells Grafana where to look for dashboard files and places them in the Monitoring folder. |
+| [grafana/provisioning/dashboards/dashboards.yml](grafana/provisioning/dashboards/dashboards.yml) | Tells Grafana where to look for dashboard files and places them in the Monitoring folder. |
 | [grafana/dashboards/synthetic-monitoring.json](grafana/dashboards/synthetic-monitoring.json) | Stores the dashboard title, 14 panels, queries, units, colors and refresh interval. |
 
 ### Alerts and tests · deliver and verify the result
@@ -333,7 +333,7 @@ Start with the change you want to make. Each filename below opens the correspond
 | [tests/test_lab.py](tests/test_lab.py) | Runs 12 local tests for HTTP behavior, notification handling and configuration. Run it before starting Docker. |
 | [tests/smoke.py](tests/smoke.py) | Checks the running services, dashboard and queries. Run it after Docker starts. |
 | [.github/workflows/ci.yml](.github/workflows/ci.yml) | Gives GitHub Actions the commands to test the project on a push, pull request or manual run. |
-| [docs/images/](docs/images/) | Stores the Grafana dashboard screenshot as `grafana-dashboard.webp`. |
+| [docs/images/](docs/images/) | Stores the Grafana dashboard screenshot as `grafana-dashboard.jpg`. |
 
 **Trace one failure through the files.** The demo server returns 503 for `/error`. If that path is added to the HTTP job, Blackbox reports a failed probe. The rule file decides when to fire. Alertmanager chooses the receiver, and the inbox shows the message. Grafana reads the same stored measurements to show when the failure began.
 
