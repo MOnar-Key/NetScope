@@ -1,0 +1,30 @@
+name: NetScoope CI
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test files
+        run: |
+          python -m pip install -r requirements.txt
+          python -m unittest discover -s tests -v
+          python -c 'import secrets; print("GRAFANA_PASSWORD=" + secrets.token_hex(24))' > .env
+          docker compose config --quiet
+          docker compose run --rm --no-deps --entrypoint /bin/promtool prometheus check config /etc/prometheus/prometheus.yml
+          docker compose run --rm --no-deps blackbox --config.file=/etc/blackbox/blackbox.yml --config.check
+          docker compose run --rm --no-deps --entrypoint /bin/amtool alertmanager check-config /etc/alertmanager/alertmanager.yml
+      - name: Start lab and verify
+        run: |
+          docker compose up -d --wait --wait-timeout 240
+          python tests/smoke.py
+      - if: failure()
+        run: docker compose logs --tail=60
+      - if: always()
+        run: docker compose down

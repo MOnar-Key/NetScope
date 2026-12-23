@@ -1,0 +1,47 @@
+groups:
+  - name: checks
+    rules:
+      - alert: EndpointDown
+        expr: probe_success == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: 'Probe failed for {{ $labels.instance }}'
+      - alert: ScrapeFailed
+        expr: up == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: 'Cannot collect {{ $labels.job }} metrics for {{ $labels.instance }}'
+      - alert: EndpointSlowResponse
+        expr: probe_duration_seconds > 2
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: 'Probe exceeds two seconds for {{ $labels.instance }}'
+      - alert: HTTPStatusNotOK
+        expr: (probe_http_status_code > 0 and probe_http_status_code < 200) or probe_http_status_code >= 300
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: 'HTTP {{ $value }} from {{ $labels.instance }}'
+      - alert: SSLCertExpiringSoon
+        expr: instance:tls_days_left < 30 and instance:tls_days_left >= 7
+        for: 1h
+        labels: {severity: warning}
+        annotations:
+          summary: '{{ $labels.instance }} has {{ printf "%.1f" $value }} certificate days left'
+      - alert: SSLCertExpiringCritical
+        expr: instance:tls_days_left < 7
+        for: 1h
+        labels: {severity: critical}
+        annotations:
+          summary: '{{ $labels.instance }} has {{ printf "%.1f" $value }} certificate days left'
+  - name: summaries
+    rules:
+      - record: instance:tls_days_left
+        expr: (probe_ssl_earliest_cert_expiry{job="blackbox_tls"} - time()) / 86400
+      - record: instance:availability_percent5m
+        expr: 100 * avg_over_time(probe_success[5m])
+      - record: instance:duration_p95_seconds5m
+        expr: quantile_over_time(0.95, probe_duration_seconds[5m])
